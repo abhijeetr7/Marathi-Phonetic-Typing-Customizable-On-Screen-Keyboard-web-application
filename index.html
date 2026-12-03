@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>मराठी टायपिंग पॅड | Marathi Phonetic & On-Screen Keyboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans Devanagari & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'Noto Sans Devanagari', 'sans-serif'],
+            marathi: ['Noto Sans Devanagari', 'Poppins', 'sans-serif'],
+          },
+          colors: {
+            saffron: {
+              50: '#fff8f1',
+              100: '#feecdc',
+              200: '#fcd9bd',
+              300: '#fdba8c',
+              400: '#ff8a4c',
+              500: '#ff5a1f',
+              600: '#d03801',
+              700: '#b43403',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+      background: linear-gradient(135deg, #fffaf5 0%, #f3f4f6 100%);
+      min-height: 100vh;
+    }
+
+    .marathi-text {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+    }
+
+    /* Tactile keyboard button effects */
+    .key-btn {
+      transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .key-btn:hover {
+      transform: translateY(-1px);
+    }
+    .key-btn:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-12">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-orange-100 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 text-white flex items-center justify-center font-bold text-xl shadow-md shadow-orange-500/20 marathi-text">
+          म
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight flex items-center gap-2">
+            <span class="marathi-text text-orange-600">मराठी टायपिंग पॅड</span>
+            <span class="hidden sm:inline text-slate-300">|</span>
+            <span class="hidden sm:inline text-sm font-medium text-slate-500">Marathi Phonetic & Keyboard</span>
+          </h1>
+          <p class="text-xs text-slate-500 marathi-text">फोनेटिक टायपिंग (namaskar → नमस्कार) आणि कस्टम ऑन-स्क्रीन कीबोर्ड</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" id="openGuideBtn" class="px-3 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>मदत / Phonetic Guide</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 pt-5 space-y-5">
+
+    <!-- Editor Card -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+      <!-- Top Toolbar -->
+      <div class="bg-slate-50/80 border-b border-slate-200/80 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        
+        <!-- Phonetic Mode Toggle -->
+        <div class="flex items-center gap-2.5">
+          <label class="relative inline-flex items-center cursor-pointer select-none">
+            <input type="checkbox" id="phoneticToggle" class="sr-only peer" checked>
+            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-600"></div>
+            <span class="ml-2.5 text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+              <span class="marathi-text">फोनेटिक टायपिंग</span>
+              <span id="phoneticBadge" class="px-2 py-0.5 text-[11px] rounded-full bg-orange-100 text-orange-700 font-bold">ON (मराठी)</span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <!-- Font Size Controls -->
+          <div class="flex items-center bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+            <button type="button" id="fontDecBtn" title="अक्षर लहान करा (Decrease Font)" class="px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer">A-</button>
+            <span id="fontSizeLabel" class="px-2 text-xs font-medium text-slate-500 border-x border-slate-200">20px</span>
+            <button type="button" id="fontIncBtn" title="अक्षर मोठे करा (Increase Font)" class="px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 active:bg-slate-200 transition cursor-pointer">A+</button>
+          </div>
+
+          <!-- Copy Button -->
+          <button type="button" id="copyBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+            <span>कॉपी करा (Copy)</span>
+          </button>
+
+          <!-- Download .txt Button -->
+          <button type="button" id="downloadBtn" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span class="hidden sm:inline">Download .txt</span>
+            <span class="sm:hidden">.txt</span>
+          </button>
+
+          <!-- Clear Button -->
+          <button type="button" id="clearBtn" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs sm:text-sm font-medium flex items-center gap-1 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            <span>पुसा (Clear)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Phonetic Preview Bar -->
+      <div id="livePreviewBar" class="bg-amber-50/90 border-b border-amber-200/80 px-4 py-2 flex items-center justify-between gap-3 min-h-[42px]">
+        <div class="flex items-center gap-2 text-xs sm:text-sm overflow-x-auto">
+          <span class="text-amber-700 font-medium whitespace-nowrap">थेट रूपांतरण (Live Preview):</span>
+          <div id="previewContent" class="flex items-center gap-2">
+            <span class="text-slate-400 italic text-xs">इंग्रजीत टाइप करा (उदा. namaskar, maharashtra, marathi)...</span>
+          </div>
+        </div>
+        <div class="text-[11px] text-amber-700/80 hidden md:block whitespace-nowrap">
+          Space / Enter दाबल्यास शब्द जोडला जाईल
+        </div>
+      </div>
+
+      <!-- Main Textarea -->
+      <div class="relative">
+        <textarea
+          id="marathiInput"
+          rows="6"
+          style="font-size: 20px;"
+          class="w-full p-4 sm:p-5 marathi-text text-slate-900 placeholder-slate-400 focus:outline-none resize-y leading-relaxed"
+          placeholder="येथे मराठी टाइप करा... (उदा. 'namaskar' टाइप करून Space दाबा किंवा खालील कीबोर्ड वापरा)"
+        ></textarea>
+      </div>
+
+      <!-- Bottom Status & Counters Bar -->
+      <div class="bg-slate-50 border-t border-slate-200/80 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <div class="flex items-center gap-4">
+          <span>शब्द (Words): <strong id="wordCount" class="text-slate-800">0</strong></span>
+          <span>अक्षरे (Characters): <strong id="charCount" class="text-slate-800">0</strong></span>
+        </div>
+        <div class="text-[11px] text-slate-400">
+          Shortcut: <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-600 font-sans">Ctrl + M</kbd> फोनेटिक मोड चालू/बंद
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Barakhadi Builder Strip (Appears when a consonant is clicked) -->
+    <section id="barakhadiStrip" class="hidden bg-gradient-to-r from-orange-50 via-amber-50 to-orange-50 rounded-2xl border border-orange-200 p-3 shadow-xs transition-all">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-orange-600 text-white text-xs font-bold marathi-text">बाराखडी (Barakhadi)</span>
+          <span id="barakhadiTitle" class="text-xs sm:text-sm font-semibold text-orange-900 marathi-text">निवडलेल्या अक्षराची बाराखडी:</span>
+        </div>
+        <button type="button" id="closeBarakhadiBtn" class="text-xs text-orange-700 hover:text-orange-900 font-medium px-2 py-0.5 rounded hover:bg-orange-200/50 cursor-pointer">
+          बंद करा ✕
+        </button>
+      </div>
+      <div id="barakhadiButtons" class="flex flex-wrap gap-1.5 sm:gap-2"></div>
+    </section>
+
+    <!-- Full Customizable On-Screen Marathi Keyboard -->
+    <section id="marathiKeyboard" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3 sm:p-5 space-y-4">
+      
+      <!-- Keyboard Header & Navigation Tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div class="flex flex-wrap items-center gap-1.5" role="tablist">
+          <button type="button" data-tab="all" class="tab-btn active px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-orange-600 text-white shadow-xs transition cursor-pointer">
+            सर्व कीबोर्ड (Full)
+          </button>
+          <button type="button" data-tab="vowels" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+            स्वर व मात्रा (Vowels)
+          </button>
+          <button type="button" data-tab="consonants" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+            व्यंजने (Consonants)
+          </button>
+          <button type="button" data-tab="custom" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer flex items-center gap-1">
+            <span>माझी बटणे (Custom)</span>
+            <span id="customCountBadge" class="px-1.5 py-0.2 text-[10px] rounded-full bg-orange-100 text-orange-700 font-bold">4</span>
+          </button>
+        </div>
+
+        <!-- Barakhadi Toggle Option -->
+        <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+          <input type="checkbox" id="autoBarakhadiCheck" class="rounded text-orange-600 focus:ring-orange-500" checked>
+          <span>व्यंजनावर क्लिक केल्यास बाराखडी दाखवा</span>
+        </label>
+      </div>
+
+      <!-- 1. VOWELS SECTION (स्वर) -->
+      <div id="sec-vowels" class="kb-section space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">स्वर (Vowels)</h2>
+        </div>
+        <div id="vowelsGrid" class="grid grid-cols-8 sm:grid-cols-15 gap-1.5 sm:gap-2"></div>
+      </div>
+
+      <!-- 2. MATRAS & SYMBOLS SECTION (मात्रा व चिन्हे) -->
+      <div id="sec-matras" class="kb-section space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">मात्रा आणि विशेष चिन्हे (Matras & Symbols)</h2>
+        </div>
+        <div id="matrasGrid" class="grid grid-cols-6 sm:grid-cols-12 md:grid-cols-18 gap-1.5 sm:gap-2"></div>
+      </div>
+
+      <!-- 3. CONSONANTS SECTION (व्यंजने - वर्गानुसार) -->
+      <div id="sec-consonants" class="kb-section space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">व्यंजने (Consonants - वर्गानुसार)</h2>
+          <span class="text-[11px] text-slate-400 hidden sm:inline">कोणत्याही व्यंजनावर क्लिक करून त्याची बाराखडी मिळवा</span>
+        </div>
+        <div id="consonantsContainer" class="space-y-2"></div>
+      </div>
+
+      <!-- 4. MARATHI DIGITS (मराठी अंक) -->
+      <div id="sec-digits" class="kb-section space-y-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">मराठी अंक (Marathi Digits)</h2>
+        <div id="digitsGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 sm:gap-2"></div>
+      </div>
+
+      <!-- 5. CUSTOM USER KEYS SECTION (माझी कस्टम बटणे) -->
+      <div id="sec-custom" class="kb-section space-y-3 pt-2 border-t border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-orange-600">माझी कस्टम बटणे (My Custom Snippets / Keys)</h2>
+            <p class="text-[11px] text-slate-500">नेहमी लागणारे शब्द, वाक्ये किंवा चिन्हे येथे जोडून ठेवा (आप आपोआप सेव्ह होतात)</p>
+          </div>
+          <form id="addCustomKeyForm" class="flex items-center gap-1.5 w-full sm:w-auto">
+            <input
+              type="text"
+              id="newCustomKeyInput"
+              placeholder="उदा. धन्यवाद, श्री, पुणे..."
+              class="flex-1 sm:w-52 px-3 py-1.5 text-sm marathi-text border border-slate-300 rounded-xl focus:outline-none focus:border-orange-500"
+            />
+            <button type="submit" class="px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-medium whitespace-nowrap transition cursor-pointer">
+              + बटण जोडा
+            </button>
+          </form>
+        </div>
+        <div id="customKeysGrid" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- 6. ACTION KEYS BAR (Space, Enter, Backspace, Tab) -->
+      <div class="pt-3 border-t border-slate-200/80 grid grid-cols-12 gap-2">
+        <button type="button" onclick="insertTab()" class="key-btn col-span-3 sm:col-span-2 py-3 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm border border-slate-300/80 shadow-2xs flex items-center justify-center gap-1 cursor-pointer">
+          <span>Tab ⇥</span>
+        </button>
+        <button type="button" onclick="addChar(' ')" class="key-btn col-span-6 sm:col-span-7 py-3 px-4 rounded-xl bg-white hover:bg-orange-50 text-slate-800 font-semibold text-xs sm:text-sm border border-slate-300 shadow-2xs flex items-center justify-center gap-2 cursor-pointer">
+          <span class="marathi-text">स्पेस (Space)</span>
+        </button>
+        <button type="button" onclick="addChar('\n')" class="key-btn col-span-3 sm:col-span-1 py-3 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm border border-slate-300/80 shadow-2xs flex items-center justify-center cursor-pointer" title="Enter / नवीन ओळ">
+          <span>↵</span>
+        </button>
+        <button type="button" onclick="backspace()" class="key-btn col-span-12 sm:col-span-2 py-3 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm border border-rose-200 shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>← Backspace</span>
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Phonetic Cheat-Sheet Modal -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-orange-600 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold marathi-text">मराठी फोनेटिक टायपिंग मार्गदर्शक (Phonetic Guide)</h3>
+          <p class="text-xs text-orange-100">इंग्रजी अक्षरे टाइप करा आणि मराठीत रूपांतर पहा</p>
+        </div>
+        <button type="button" id="closeGuideBtn" class="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center text-white font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 text-sm">
+        <!-- Quick Examples -->
+        <div>
+          <h4 class="font-bold text-slate-800 mb-2 marathi-text">उदाहरणे (Examples):</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+              <code class="text-orange-600 font-semibold">namaskar</code>
+              <span class="marathi-text font-bold text-base">नमस्कार</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+              <code class="text-orange-600 font-semibold">maharashtra</code>
+              <span class="marathi-text font-bold text-base">महाराष्ट्र</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+              <code class="text-orange-600 font-semibold">marathi</code>
+              <span class="marathi-text font-bold text-base">मराठी</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+              <code class="text-orange-600 font-semibold">dnyaneshwar</code>
+              <span class="marathi-text font-bold text-base">ज्ञानेश्वर</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+              <code class="text-orange-600 font-semibold">shree</code>
+              <span class="marathi-text font-bold text-base">श्री</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+              <code class="text-orange-600 font-semibold">chhatrapati</code>
+              <span class="marathi-text font-bold text-base">छत्रपती</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vowels Mapping -->
+        <div>
+          <h4 class="font-bold text-slate-800 mb-2 marathi-text">स्वर (Vowels):</h4>
+          <div class="grid grid-cols-4 sm:grid-cols-7 gap-2 text-center">
+            <div class="p-2 rounded-lg bg-orange-50 border border-orange-100"><div class="text-xs text-slate-500">a</div><div class="font-bold marathi-text text-lg">अ</div></div>
+            <div class="p-2 rounded-lg bg-orange-50 border border-orange-100"><div class="text-xs text-slate-500">aa / A</div><div class="font-bold marathi-text text-lg">आ</div></div>
+            <div class="p-2 rounded-lg bg-orange-50 border border-orange-100"><div class="text-xs text-slate-500">i</div><div class="font-bold marathi-text text-lg">इ</div></div>
+            <div class="p-2 rounded-lg bg-orange-50 border border-orange-100"><div class="text-xs text-slate-500">ee / I</div><div class="font-bold marathi-text text-lg">ई</div></div>
+            <div class="p-2 rounded-lg bg-orange-50 border border-orange-100"><div class="text-xs text-slate-500">u</div><div class="font-bold marathi-text text-lg">उ</div></div>
+            <div class="p-2 rounded-lg bg-orange-50 border border-orange-100"><div class="text-xs text-slate-500">oo / U</div><div class="font-bold marathi-text text-lg">ऊ</div></div>
+            <div class="p-2 rounded-lg bg-orange-50 border border-orange-100"><div class="text-xs text-slate-500">R / ru</div><div class="font-bold marathi-text text-lg">ऋ</div></div>
+            <div class="p-2 rounded-lg bg-orange-50 border border-orange-100"><div class="text-xs text-slate-500">e</div><div class="font-bold marathi-text text-lg">ए</div></div>
+            <div class="p-2 rounded-lg bg-orange-50 border border-orange-100"><div class="text-xs text-slate-500">ai</div><div class="font-bold marathi-text text-lg">ऐ</div></div>
+            <div class="p-2 rounded-lg bg-orange-50 border border-orange-100"><div class="text-xs text-slate-500">o</div><div class="font-bold marathi-text text-lg">ओ</div></div>
+            <div class="p-2 rounded-lg bg-orange-50 border border-orange-100"><div class="text-xs text-slate-500">au / ou</div><div class="font-bold marathi-text text-lg">औ</div></div>
+            <div class="p-2 rounded-lg bg-orange-50 border border-orange-100"><div class="text-xs text-slate-500">am / M</div><div class="font-bold marathi-text text-lg">अं</div></div>
+            <div class="p-2 rounded-lg bg-orange-50 border border-orange-100"><div class="text-xs text-slate-500">aH / H</div><div class="font-bold marathi-text text-lg">अः</div></div>
+            <div class="p-2 rounded-lg bg-orange-50 border border-orange-100"><div class="text-xs text-slate-500">O / ao</div><div class="font-bold marathi-text text-lg">ऑ</div></div>
+          </div>
+        </div>
+
+        <!-- Consonants Mapping -->
+        <div>
+          <h4 class="font-bold text-slate-800 mb-2 marathi-text">व्यंजने (Consonants - Case Sensitive टिपा):</h4>
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 text-xs">
+            <div class="p-2 border rounded-lg"><b>k</b> = क, <b>kh</b> = ख</div>
+            <div class="p-2 border rounded-lg"><b>g</b> = ग, <b>gh</b> = घ</div>
+            <div class="p-2 border rounded-lg"><b>ch</b> = च, <b>chh</b> = छ</div>
+            <div class="p-2 border rounded-lg"><b>j</b> = ज, <b>jh</b> = झ</div>
+            <div class="p-2 border rounded-lg"><b>T</b> = ट, <b>Th</b> = ठ</div>
+            <div class="p-2 border rounded-lg"><b>D</b> = ड, <b>Dh</b> = ढ</div>
+            <div class="p-2 border rounded-lg"><b>N</b> = ण, <b>n</b> = न</div>
+            <div class="p-2 border rounded-lg"><b>t</b> = त, <b>th</b> = थ</div>
+            <div class="p-2 border rounded-lg"><b>d</b> = द, <b>dh</b> = ध</div>
+            <div class="p-2 border rounded-lg"><b>p</b> = प, <b>ph/f</b> = फ</div>
+            <div class="p-2 border rounded-lg"><b>b</b> = ब, <b>bh</b> = भ</div>
+            <div class="p-2 border rounded-lg"><b>m</b> = म, <b>y</b> = य</div>
+            <div class="p-2 border rounded-lg"><b>r</b> = र, <b>l</b> = ल</div>
+            <div class="p-2 border rounded-lg"><b>v/w</b> = व, <b>L</b> = ळ</div>
+            <div class="p-2 border rounded-lg"><b>sh</b> = श, <b>Sh/S</b> = ष</div>
+            <div class="p-2 border rounded-lg"><b>s</b> = स, <b>h</b> = ह</div>
+            <div class="p-2 border rounded-lg"><b>ksh/x</b> = क्ष</div>
+            <div class="p-2 border rounded-lg"><b>dny/gy</b> = ज्ञ</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button type="button" id="closeGuideFooterBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium cursor-pointer">
+          समजले (Got it)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. MARATHI PHONETIC TRANSLITERATION ENGINE (Devanagari / ITRANS-inspired)
+     * =========================================================================
+     * Converts Roman/English phonetic strings into accurate Marathi Devanagari,
+     * handling independent vowels, dependent matras, halant conjuncts (जोडाक्षरे),
+     * anusvara, visarga, and Marathi digits.
+     */
+    const MarathiPhoneticEngine = (() => {
+      // Sorted longest-key-first during matching
+      const CONSONANTS = {
+        'ksh': 'क्ष', 'dny': 'ज्ञ', 'gny': 'ज्ञ',
+        'chh': 'छ',
+        'kh': 'ख', 'gh': 'घ', 'ng': 'ङ',
+        'ch': 'च', 'jh': 'झ', 'ny': 'ञ', 'jn': 'ज्ञ',
+        'Th': 'ठ', 'Dh': 'ढ',
+        'th': 'थ', 'dh': 'ध',
+        'ph': 'फ', 'bh': 'भ',
+        'sh': 'श', 'Sh': 'ष',
+        'gy': 'ज्ञ',
+        'k': 'क', 'q': 'क', 'g': 'ग',
+        'c': 'च', 'j': 'ज', 'z': 'झ',
+        'T': 'ट', 'D': 'ड', 'N': 'ण',
+        't': 'त', 'd': 'द', 'n': 'न',
+        'p': 'प', 'f': 'फ', 'b': 'ब', 'm': 'म',
+        'y': 'य', 'r': 'र', 'l': 'ल', 'v': 'व', 'w': 'व',
+        'S': 'ष', 's': 'स', 'h': 'ह', 'L': 'ळ',
+        'x': 'क्ष'
+      };
+
+      // Independent vowels (when at start of word or after another vowel)
+      const VOWELS_INDEPENDENT = {
+        'aum': 'ॐ', 'om': 'ॐ',
+        'aa': 'आ', 'A': 'आ',
+        'ee': 'ई', 'ii': 'ई', 'I': 'ई',
+        'oo': 'ऊ', 'uu': 'ऊ', 'U': 'ऊ',
+        'ru': 'ऋ', 'Ri': 'ऋ', 'R': 'ऋ',
+        'ai': 'ऐ', 'ei': 'ऐ',
+        'au': 'औ', 'ou': 'औ',
+        'ae': 'ॲ', 'E': 'ॲ',
+        'ao': 'ऑ', 'O': 'ऑ',
+        'am': 'अं', 'aM': 'अं',
+        'aH': 'अः',
+        'a': 'अ',
+        'i': 'इ',
+        'u': 'उ',
+        'e': 'ए',
+        'o': 'ओ'
+      };
+
+      // Dependent vowel matras (when following a consonant)
+      const VOWELS_MATRA = {
+        'aa': 'ा', 'A': 'ा',
+        'ee': 'ी', 'ii': 'ी', 'I': 'ी',
+        'oo': 'ू', 'uu': 'ू', 'U': 'ू',
+        'ru': 'ृ', 'Ri': 'ृ', 'R': 'ृ',
+        'ai': 'ै', 'ei': 'ै',
+        'au': 'ौ', 'ou': 'ौ',
+        'ae': 'ॅ', 'E': 'ॅ',
+        'ao': 'ॉ', 'O': 'ॉ',
+        'am': 'ं', 'aM': 'ं',
+        'aH': 'ः',
+        'a': '',     // Inherent schwa 'अ' removes halant
+        'i': 'ि',
+        'u': 'ु',
+        'e': 'े',
+        'o': 'ो'
+      };
+
+      const SYMBOLS = {
+        'M': 'ं',
+        '.n': 'ं',
+        '.m': 'ं',
+        'H': 'ः',
+        '.h': '्',
+        '~': 'ँ',
+        '|': '।',
+        '||': '॥'
+      };
+
+      const DIGITS = {
+        '0': '०', '1': '१', '2': '२', '3': '३', '4': '४',
+        '5': '५', '6': '६', '7': '७', '8': '८', '9': '९'
+      };
+
+      const HALANT = '्';
+
+      // Pre-sort keys by descending length for greedy matching
+      const consonantKeys = Object.keys(CONSONANTS).sort((a, b) => b.length - a.length);
+      const vowelKeys = Object.keys(VOWELS_INDEPENDENT).sort((a, b) => b.length - a.length);
+      const symbolKeys = Object.keys(SYMBOLS).sort((a, b) => b.length - a.length);
+
+      function matchPrefix(str, pos, keys) {
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          if (str.startsWith(k, pos)) {
+            return k;
+          }
+        }
+        return null;
+      }
+
+      /**
+       * Transliterates a single English phonetic word into Marathi Devanagari.
+       */
+      function transliterateWord(word) {
+        if (!word) return '';
+        let result = '';
+        let i = 0;
+        const len = word.length;
+        // Track whether the previous emitted token was a bare consonant (with halant)
+        let prevWasConsonant = false;
+
+        while (i < len) {
+          // 1. Check special standalone symbols (M, H, ||, |, .h)
+          const symKey = matchPrefix(word, i, symbolKeys);
+          if (symKey) {
+            // If previous was a consonant with halant, remove halant before anusvara/visarga
+            if (prevWasConsonant && (symKey === 'M' || symKey === 'H' || symKey === '.n' || symKey === '.m')) {
+              result = result.slice(0, -1);
+            }
+            result += SYMBOLS[symKey];
+            prevWasConsonant = false;
+            i += symKey.length;
+            continue;
+          }
+
+          // 2. Check Consonants
+          const consKey = matchPrefix(word, i, consonantKeys);
+          if (consKey) {
+            // Append consonant + halant initially; if a vowel follows, halant will be replaced
+            result += CONSONANTS[consKey] + HALANT;
+            prevWasConsonant = true;
+            i += consKey.length;
+            continue;
+          }
+
+          // 3. Check Vowels
+          const vowKey = matchPrefix(word, i, vowelKeys);
+          if (vowKey) {
+            if (prevWasConsonant) {
+              // Remove trailing halant and attach matra
+              result = result.slice(0, -1) + VOWELS_MATRA[vowKey];
+            } else {
+              result += VOWELS_INDEPENDENT[vowKey];
+            }
+            prevWasConsonant = false;
+            i += vowKey.length;
+            continue;
+          }
+
+          // 4. Check Digits
+          const ch = word[i];
+          if (DIGITS[ch] !== undefined) {
+            if (prevWasConsonant) {
+              result = result.slice(0, -1);
+            }
+            result += DIGITS[ch];
+            prevWasConsonant = false;
+            i++;
+            continue;
+          }
+
+          // 5. Fallback for punctuation or unknown characters
+          if (prevWasConsonant) {
+            // In Marathi, word-final consonants usually drop the explicit halant (e.g., namaskar -> नमस्कार)
+            result = result.slice(0, -1);
+          }
+          result += ch;
+          prevWasConsonant = false;
+          i++;
+        }
+
+        // Clean trailing halant at end of a complete word (standard Marathi convention: 'k' -> 'क', 'namaskar' -> 'नमस्कार')
+        if (prevWasConsonant && result.endsWith(HALANT)) {
+          result = result.slice(0, -1);
+        }
+
+        return result;
+      }
+
+      return {
+        transliterateWord
+      };
+    })();
+
+
+    /**
+     * =========================================================================
+     * 2. KEYBOARD DATA & STATE MANAGEMENT
+     * =========================================================================
+     */
+    const KEYBOARD_DATA = {
+      vowels: [
+        { char: 'अ', hint: 'a' }, { char: 'आ', hint: 'aa' }, { char: 'इ', hint: 'i' },
+        { char: 'ई', hint: 'ee' }, { char: 'उ', hint: 'u' }, { char: 'ऊ', hint: 'oo' },
+        { char: 'ऋ', hint: 'ru' }, { char: 'ए', hint: 'e' }, { char: 'ऐ', hint: 'ai' },
+        { char: 'ओ', hint: 'o' }, { char: 'औ', hint: 'au' }, { char: 'अं', hint: 'am' },
+        { char: 'अः', hint: 'aH' }, { char: 'ॲ', hint: 'ae' }, { char: 'ऑ', hint: 'ao' }
+      ],
+      matras: [
+        { char: 'ा', label: 'ा', hint: 'aa' },
+        { char: 'ि', label: 'ि', hint: 'i' },
+        { char: 'ी', label: 'ी', hint: 'ee' },
+        { char: 'ु', label: 'ु', hint: 'u' },
+        { char: 'ू', label: 'ू', hint: 'oo' },
+        { char: 'ृ', label: 'ृ', hint: 'ru' },
+        { char: 'े', label: 'े', hint: 'e' },
+        { char: 'ै', label: 'ै', hint: 'ai' },
+        { char: 'ो', label: 'ो', hint: 'o' },
+        { char: 'ौ', label: 'ौ', hint: 'au' },
+        { char: 'ं', label: 'ं', hint: 'M' },
+        { char: 'ः', label: 'ः', hint: 'H' },
+        { char: '्', label: '् (हलंत)', hint: 'जोडाक्षर' },
+        { char: 'ॅ', label: 'ॅ', hint: 'ae' },
+        { char: 'ॉ', label: 'ॉ', hint: 'ao' },
+        { char: '।', label: '।', hint: 'पूर्णविराम' },
+        { char: '॥', label: '॥', hint: 'दुहेरी' },
+        { char: 'ॐ', label: 'ॐ', hint: 'om' }
+      ],
+      consonantGroups: [
+        {
+          name: 'क वर्ग',
+          keys: [
+            { char: 'क', hint: 'k' }, { char: 'ख', hint: 'kh' }, { char: 'ग', hint: 'g' },
+            { char: 'घ', hint: 'gh' }, { char: 'ङ', hint: 'ng' }
+          ]
+        },
+        {
+          name: 'च वर्ग',
+          keys: [
+            { char: 'च', hint: 'ch' }, { char: 'छ', hint: 'chh' }, { char: 'ज', hint: 'j' },
+            { char: 'झ', hint: 'jh' }, { char: 'ञ', hint: 'ny' }
+          ]
+        },
+        {
+          name: 'ट वर्ग',
+          keys: [
+            { char: 'ट', hint: 'T' }, { char: 'ठ', hint: 'Th' }, { char: 'ड', hint: 'D' },
+            { char: 'ढ', hint: 'Dh' }, { char: 'ण', hint: 'N' }
+          ]
+        },
+        {
+          name: 'त वर्ग',
+          keys: [
+            { char: 'त', hint: 't' }, { char: 'थ', hint: 'th' }, { char: 'द', hint: 'd' },
+            { char: 'ध', hint: 'dh' }, { char: 'न', hint: 'n' }
+          ]
+        },
+        {
+          name: 'प वर्ग',
+          keys: [
+            { char: 'प', hint: 'p' }, { char: 'फ', hint: 'ph' }, { char: 'ब', hint: 'b' },
+            { char: 'भ', hint: 'bh' }, { char: 'म', hint: 'm' }
+          ]
+        },
+        {
+          name: 'अंतःस्थ व ऊष्म',
+          keys: [
+            { char: 'य', hint: 'y' }, { char: 'र', hint: 'r' }, { char: 'ल', hint: 'l' },
+            { char: 'व', hint: 'v' }, { char: 'श', hint: 'sh' }, { char: 'ष', hint: 'Sh' },
+            { char: 'स', hint: 's' }, { char: 'ह', hint: 'h' }, { char: 'ळ', hint: 'L' },
+            { char: 'क्ष', hint: 'ksh' }, { char: 'ज्ञ', hint: 'dny' }
+          ]
+        }
+      ],
+      digits: [
+        { char: '०', hint: '0' }, { char: '१', hint: '1' }, { char: '२', hint: '2' },
+        { char: '३', hint: '3' }, { char: '४', hint: '4' }, { char: '५', hint: '5' },
+        { char: '६', hint: '6' }, { char: '७', hint: '7' }, { char: '८', hint: '8' },
+        { char: '९', hint: '9' }
+      ]
+    };
+
+    const BARAKHADI_SUFFIXES = ['', 'ा', 'ि', 'ी', 'ु', 'ू', 'ृ', 'े', 'ै', 'ो', 'ौ', 'ं', 'ः', '्'];
+
+    // DOM Elements
+    const input = document.getElementById('marathiInput');
+    const phoneticToggle = document.getElementById('phoneticToggle');
+    const phoneticBadge = document.getElementById('phoneticBadge');
+    const previewContent = document.getElementById('previewContent');
+    const wordCountEl = document.getElementById('wordCount');
+    const charCountEl = document.getElementById('charCount');
+    const fontSizeLabel = document.getElementById('fontSizeLabel');
+    const barakhadiStrip = document.getElementById('barakhadiStrip');
+    const barakhadiTitle = document.getElementById('barakhadiTitle');
+    const barakhadiButtons = document.getElementById('barakhadiButtons');
+    const autoBarakhadiCheck = document.getElementById('autoBarakhadiCheck');
+
+    // State
+    let currentFontSize = 20;
+    let isPhoneticEnabled = true;
+    const STORAGE_KEY = 'marathi_pad_custom_keys_v1';
+    const DEFAULT_CUSTOM_KEYS = ['नमस्कार', 'धन्यवाद', 'महाराष्ट्र', 'श्री'];
+    let customKeys = [];
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      customKeys = saved ? JSON.parse(saved) : [...DEFAULT_CUSTOM_KEYS];
+    } catch (e) {
+      customKeys = [...DEFAULT_CUSTOM_KEYS];
+    }
+
+    /**
+     * =========================================================================
+     * 3. TEXTAREA MANIPULATION & CORE FUNCTIONS
+     * =========================================================================
+     */
+    function addChar(char) {
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const value = input.value;
+      input.value = value.slice(0, start) + char + value.slice(end);
+      input.focus();
+      const newPos = start + char.length;
+      input.setSelectionRange(newPos, newPos);
+      updateStatsAndPreview();
+    }
+
+    function insertTab() {
+      addChar('    ');
+    }
+
+    function backspace() {
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const value = input.value;
+      if (start !== end) {
+        input.value = value.slice(0, start) + value.slice(end);
+        input.setSelectionRange(start, start);
+      } else if (start > 0) {
+        input.value = value.slice(0, start - 1) + value.slice(end);
+        input.setSelectionRange(start - 1, start - 1);
+      }
+      input.focus();
+      updateStatsAndPreview();
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success' ? 'bg-slate-900 text-white' : 'bg-orange-600 text-white';
+      toast.className = `${bgClass} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0 marathi-text`;
+      toast.innerHTML = `<span>✓</span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    /**
+     * =========================================================================
+     * 4. REAL-TIME PHONETIC TYPING HANDLER & LIVE PREVIEW
+     * =========================================================================
+     */
+    function getActiveEnglishToken() {
+      const pos = input.selectionStart;
+      const textBefore = input.value.slice(0, pos);
+      // Match trailing ASCII letters/digits/symbols that form an active phonetic token
+      const match = textBefore.match(/([a-zA-Z0-9.~|]+)$/);
+      return match ? { token: match[1], start: pos - match[1].length, end: pos } : null;
+    }
+
+    function commitActiveToken(delimiter = '') {
+      if (!isPhoneticEnabled) return false;
+      const active = getActiveEnglishToken();
+      if (!active) return false;
+
+      const marathiWord = MarathiPhoneticEngine.transliterateWord(active.token);
+      const before = input.value.slice(0, active.start);
+      const after = input.value.slice(active.end);
+      const replacement = marathiWord + delimiter;
+
+      input.value = before + replacement + after;
+      const newCursor = before.length + replacement.length;
+      input.setSelectionRange(newCursor, newCursor);
+      updateStatsAndPreview();
+      return true;
+    }
+
+    function updateStatsAndPreview() {
+      const val = input.value;
+      charCountEl.textContent = val.length;
+      const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+      wordCountEl.textContent = words;
+
+      if (!isPhoneticEnabled) {
+        previewContent.innerHTML = `<span class="text-slate-500 text-xs">फोनेटिक मोड बंद आहे (थेट इंग्रजी टायपिंग सुरू)</span>`;
+        return;
+      }
+
+      const active = getActiveEnglishToken();
+      if (active && active.token.length > 0) {
+        const converted = MarathiPhoneticEngine.transliterateWord(active.token);
+        previewContent.innerHTML = `
+          <span class="px-2 py-0.5 rounded bg-white border border-amber-200 font-mono text-xs text-slate-600">${escapeHtml(active.token)}</span>
+          <span class="text-amber-600 font-bold">→</span>
+          <button type="button" id="applyPreviewChip" class="px-2.5 py-0.5 rounded-lg bg-orange-600 hover:bg-orange-700 text-white font-bold marathi-text text-sm sm:text-base shadow-2xs cursor-pointer transition" title="क्लिक करून शब्द निवडा">
+            ${escapeHtml(converted)}
+          </button>
+        `;
+        const chip = document.getElementById('applyPreviewChip');
+        if (chip) {
+          chip.addEventListener('click', () => {
+            commitActiveToken(' ');
+            input.focus();
+          });
+        }
+      } else {
+        previewContent.innerHTML = `<span class="text-slate-400 italic text-xs">इंग्रजीत टाइप करा (उदा. namaskar, maharashtra, marathi)...</span>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // Intercept Space, Enter, and common punctuation to commit phonetic word
+    input.addEventListener('keydown', (e) => {
+      // Ctrl+M shortcut to toggle phonetic mode
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        phoneticToggle.checked = !phoneticToggle.checked;
+        phoneticToggle.dispatchEvent(new Event('change'));
+        return;
+      }
+
+      if (!isPhoneticEnabled) return;
+
+      const triggerDelimiters = [' ', 'Enter', ',', '?', '!', ';', ':', '(', ')', '"', "'"];
+      if (triggerDelimiters.includes(e.key)) {
+        const active = getActiveEnglishToken();
+        if (active) {
+          e.preventDefault();
+          const delim = e.key === 'Enter' ? '\n' : e.key;
+          commitActiveToken(delim);
+        }
+      }
+    });
+
+    input.addEventListener('input', updateStatsAndPreview);
+    input.addEventListener('click', updateStatsAndPreview);
+    input.addEventListener('keyup', updateStatsAndPreview);
+
+    /**
+     * =========================================================================
+     * 5. RENDER ON-SCREEN KEYBOARD & BARAKHADI BUILDER
+     * =========================================================================
+     */
+    function renderBarakhadi(consonant) {
+      barakhadiTitle.textContent = `'${consonant}' ची संपूर्ण बाराखडी (एक क्लिक करा):`;
+      barakhadiButtons.innerHTML = '';
+
+      BARAKHADI_SUFFIXES.forEach((matra) => {
+        const combo = consonant + matra;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'key-btn px-3 py-2 rounded-xl bg-white hover:bg-orange-600 hover:text-white text-slate-900 font-bold marathi-text text-base sm:text-lg border border-orange-200 shadow-2xs cursor-pointer';
+        btn.textContent = combo;
+        btn.addEventListener('click', () => {
+          addChar(combo);
+        });
+        barakhadiButtons.appendChild(btn);
+      });
+
+      barakhadiStrip.classList.remove('hidden');
+    }
+
+    document.getElementById('closeBarakhadiBtn').addEventListener('click', () => {
+      barakhadiStrip.classList.add('hidden');
+    });
+
+    function buildKeyboardUI() {
+      // 1. Vowels
+      const vowelsGrid = document.getElementById('vowelsGrid');
+      vowelsGrid.innerHTML = '';
+      KEYBOARD_DATA.vowels.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'key-btn py-2 px-1 rounded-xl bg-orange-50/70 hover:bg-orange-100 border border-orange-200/80 flex flex-col items-center justify-center cursor-pointer';
+        btn.innerHTML = `
+          <span class="marathi-text font-bold text-base sm:text-lg text-slate-900 leading-tight">${item.char}</span>
+          <span class="text-[10px] text-orange-700/80 font-mono">${item.hint}</span>
+        `;
+        btn.addEventListener('click', () => addChar(item.char));
+        vowelsGrid.appendChild(btn);
+      });
+
+      // 2. Matras & Symbols
+      const matrasGrid = document.getElementById('matrasGrid');
+      matrasGrid.innerHTML = '';
+      KEYBOARD_DATA.matras.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'key-btn py-2 px-1.5 rounded-xl bg-amber-50/70 hover:bg-amber-100 border border-amber-200/80 flex flex-col items-center justify-center cursor-pointer';
+        btn.innerHTML = `
+          <span class="marathi-text font-bold text-base sm:text-lg text-amber-950 leading-tight">${item.label}</span>
+          <span class="text-[9px] text-amber-700 truncate max-w-full">${item.hint}</span>
+        `;
+        btn.addEventListener('click', () => addChar(item.char));
+        matrasGrid.appendChild(btn);
+      });
+
+      // 3. Consonants
+      const consonantsContainer = document.getElementById('consonantsContainer');
+      consonantsContainer.innerHTML = '';
+      KEYBOARD_DATA.consonantGroups.forEach(group => {
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap items-center gap-1.5 sm:gap-2';
+
+        const badge = document.createElement('span');
+        badge.className = 'w-20 sm:w-24 text-[11px] font-semibold text-slate-400 marathi-text shrink-0';
+        badge.textContent = group.name;
+        row.appendChild(badge);
+
+        const keysWrap = document.createElement('div');
+        keysWrap.className = 'flex flex-wrap gap-1.5 sm:gap-2 flex-1';
+
+        group.keys.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'key-btn w-11 sm:w-12 py-2 rounded-xl bg-slate-50 hover:bg-orange-50 hover:border-orange-300 border border-slate-200 flex flex-col items-center justify-center cursor-pointer';
+          btn.innerHTML = `
+            <span class="marathi-text font-bold text-base sm:text-lg text-slate-900 leading-tight">${item.char}</span>
+            <span class="text-[10px] text-slate-400 font-mono">${item.hint}</span>
+          `;
+          btn.addEventListener('click', () => {
+            addChar(item.char);
+            if (autoBarakhadiCheck.checked) {
+              renderBarakhadi(item.char);
+            }
+          });
+          keysWrap.appendChild(btn);
+        });
+
+        row.appendChild(keysWrap);
+        consonantsContainer.appendChild(row);
+      });
+
+      // 4. Digits
+      const digitsGrid = document.getElementById('digitsGrid');
+      digitsGrid.innerHTML = '';
+      KEYBOARD_DATA.digits.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'key-btn py-2 px-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex flex-col items-center justify-center cursor-pointer';
+        btn.innerHTML = `
+          <span class="marathi-text font-bold text-base sm:text-lg text-slate-800 leading-tight">${item.char}</span>
+          <span class="text-[10px] text-slate-400">${item.hint}</span>
+        `;
+        btn.addEventListener('click', () => addChar(item.char));
+        digitsGrid.appendChild(btn);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 6. CUSTOM USER KEYS (LocalStorage Persistent)
+     * =========================================================================
+     */
+    function saveCustomKeys() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customKeys));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function renderCustomKeys() {
+      const grid = document.getElementById('customKeysGrid');
+      const badge = document.getElementById('customCountBadge');
+      badge.textContent = customKeys.length;
+      grid.innerHTML = '';
+
+      if (customKeys.length === 0) {
+        grid.innerHTML = `<span class="text-xs text-slate-400 italic">अजून कोणतेही कस्टम बटण जोडलेले नाही. वरून नवीन शब्द जोडा.</span>`;
+        return;
+      }
+
+      customKeys.forEach((snippet, index) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'inline-flex items-center rounded-xl bg-orange-50 border border-orange-200 overflow-hidden shadow-2xs';
+
+        const insertBtn = document.createElement('button');
+        insertBtn.type = 'button';
+        insertBtn.className = 'key-btn px-3 py-1.5 text-sm font-semibold marathi-text text-orange-900 hover:bg-orange-100 cursor-pointer';
+        insertBtn.textContent = snippet;
+        insertBtn.addEventListener('click', () => addChar(snippet + ' '));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.title = 'बटण काढा';
+        delBtn.className = 'px-2 py-1.5 text-xs text-orange-400 hover:text-rose-600 hover:bg-rose-50 border-l border-orange-200/80 transition cursor-pointer';
+        delBtn.textContent = '✕';
+        delBtn.addEventListener('click', () => {
+          customKeys.splice(index, 1);
+          saveCustomKeys();
+          renderCustomKeys();
+          showToast('कस्टम बटण काढले', 'info');
+        });
+
+        wrapper.appendChild(insertBtn);
+        wrapper.appendChild(delBtn);
+        grid.appendChild(wrapper);
+      });
+    }
+
+    document.getElementById('addCustomKeyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const field = document.getElementById('newCustomKeyInput');
+      const val = field.value.trim();
+      if (!val) return;
+      if (!customKeys.includes(val)) {
+        customKeys.push(val);
+        saveCustomKeys();
+        renderCustomKeys();
+        showToast(`'${val}' हे बटण जोडले गेले!`);
+      }
+      field.value = '';
+    });
+
+    /**
+     * =========================================================================
+     * 7. TOOLBAR CONTROLS, TABS & MODAL EVENTS
+     * =========================================================================
+     */
+    // Phonetic Toggle
+    phoneticToggle.addEventListener('change', (e) => {
+      isPhoneticEnabled = e.target.checked;
+      if (isPhoneticEnabled) {
+        phoneticBadge.textContent = 'ON (मराठी)';
+        phoneticBadge.className = 'px-2 py-0.5 text-[11px] rounded-full bg-orange-100 text-orange-700 font-bold';
+        showToast('फोनेटिक टायपिंग सुरू केले (namaskar → नमस्कार)');
+      } else {
+        phoneticBadge.textContent = 'OFF (English)';
+        phoneticBadge.className = 'px-2 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700 font-bold';
+        showToast('फोनेटिक टायपिंग बंद केले (Direct English)');
+      }
+      updateStatsAndPreview();
+      input.focus();
+    });
+
+    // Font Size Adjusters
+    document.getElementById('fontIncBtn').addEventListener('click', () => {
+      if (currentFontSize < 36) {
+        currentFontSize += 2;
+        input.style.fontSize = currentFontSize + 'px';
+        fontSizeLabel.textContent = currentFontSize + 'px';
+      }
+    });
+
+    document.getElementById('fontDecBtn').addEventListener('click', () => {
+      if (currentFontSize > 14) {
+        currentFontSize -= 2;
+        input.style.fontSize = currentFontSize + 'px';
+        fontSizeLabel.textContent = currentFontSize + 'px';
+      }
+    });
+
+    // Copy to Clipboard (using textarea selection + execCommand fallback for universal iframe support)
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      if (!input.value) {
+        showToast('कॉपी करण्यासाठी मजकूर रिकामा आहे!', 'info');
+        return;
+      }
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('मजकूर यशस्वीरित्या कॉपी केला! (Copied to clipboard)');
+      } catch (err) {
+        showToast('कॉपी करताना त्रुटी आली', 'info');
+      }
+      // Restore cursor to end
+      const len = input.value.length;
+      input.setSelectionRange(len, len);
+      input.focus();
+    });
+
+    // Download as .txt file
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      if (!input.value.trim()) {
+        showToast('डाउनलोड करण्यासाठी मजकूर रिकामा आहे!', 'info');
+        return;
+      }
+      const blob = new Blob([input.value], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `marathi-text-${new Date().toISOString().slice(0, 10)}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('फाईल डाउनलोड झाली (.txt)');
+    });
+
+    // Clear Textarea (Two-click confirmation without browser alert/confirm)
+    let clearConfirmTimeout = null;
+    const clearBtn = document.getElementById('clearBtn');
+    clearBtn.addEventListener('click', () => {
+      if (!input.value) return;
+      if (clearBtn.dataset.confirm === 'true') {
+        input.value = '';
+        updateStatsAndPreview();
+        barakhadiStrip.classList.add('hidden');
+        clearBtn.dataset.confirm = 'false';
+        clearBtn.innerHTML = `<span>पुसा (Clear)</span>`;
+        showToast('सर्व मजकूर पुसला गेला');
+        input.focus();
+      } else {
+        clearBtn.dataset.confirm = 'true';
+        clearBtn.innerHTML = `<span>खात्री आहे? क्लिक करा</span>`;
+        clearTimeout(clearConfirmTimeout);
+        clearConfirmTimeout = setTimeout(() => {
+          clearBtn.dataset.confirm = 'false';
+          clearBtn.innerHTML = `
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            <span>पुसा (Clear)</span>`;
+        }, 3000);
+      }
+    });
+
+    // Keyboard Category Tabs
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => {
+          b.classList.remove('bg-orange-600', 'text-white', 'font-semibold', 'shadow-xs');
+          b.classList.add('bg-slate-100', 'text-slate-700', 'font-medium');
+        });
+        btn.classList.remove('bg-slate-100', 'text-slate-700', 'font-medium');
+        btn.classList.add('bg-orange-600', 'text-white', 'font-semibold', 'shadow-xs');
+
+        const tab = btn.dataset.tab;
+        const secVowels = document.getElementById('sec-vowels');
+        const secMatras = document.getElementById('sec-matras');
+        const secConsonants = document.getElementById('sec-consonants');
+        const secDigits = document.getElementById('sec-digits');
+        const secCustom = document.getElementById('sec-custom');
+
+        if (tab === 'all') {
+          [secVowels, secMatras, secConsonants, secDigits, secCustom].forEach(el => el.classList.remove('hidden'));
+        } else if (tab === 'vowels') {
+          secVowels.classList.remove('hidden');
+          secMatras.classList.remove('hidden');
+          secDigits.classList.remove('hidden');
+          secConsonants.classList.add('hidden');
+          secCustom.classList.add('hidden');
+        } else if (tab === 'consonants') {
+          secConsonants.classList.remove('hidden');
+          secMatras.classList.remove('hidden');
+          secVowels.classList.add('hidden');
+          secDigits.classList.add('hidden');
+          secCustom.classList.add('hidden');
+        } else if (tab === 'custom') {
+          secCustom.classList.remove('hidden');
+          secVowels.classList.add('hidden');
+          secMatras.classList.add('hidden');
+          secConsonants.classList.add('hidden');
+          secDigits.classList.add('hidden');
+        }
+      });
+    });
+
+    // Guide Modal Controls
+    const guideModal = document.getElementById('guideModal');
+    document.getElementById('openGuideBtn').addEventListener('click', () => guideModal.classList.remove('hidden'));
+    document.getElementById('closeGuideBtn').addEventListener('click', () => guideModal.classList.add('hidden'));
+    document.getElementById('closeGuideFooterBtn').addEventListener('click', () => guideModal.classList.add('hidden'));
+    guideModal.addEventListener('click', (e) => {
+      if (e.target === guideModal) guideModal.classList.add('hidden');
+    });
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+      buildKeyboardUI();
+      renderCustomKeys();
+      updateStatsAndPreview();
+      input.focus();
+    });
+  </script>
+</body>
+</html>
